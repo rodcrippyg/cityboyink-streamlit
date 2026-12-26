@@ -4,15 +4,21 @@ Look 1, approved by Rod Dec 25, 2026. All content lives in data.py and is
 taken verbatim from the approved showing copy. Media ships in static/ and
 is served by Streamlit's static file serving.
 
-The booking form is a showing mechanism: submissions are validated and
-confirmed on screen, held in the visitor's session only, and are NOT
-transmitted to the shop (same behavior as the approved preview build).
+The booking form is a live booking channel (see bookings.py and
+REQUIREMENT-SHEET-booking-backend.md): submissions are validated
+server-side, written to the booking database, notified to the shop by
+email, and confirmed to the customer as a request received — awaiting
+shop confirmation, not a confirmed appointment. The owner side is the
+password-gated dashboard at ?owner=1.
 """
 
 import datetime
+import hmac
+import uuid
 
 import streamlit as st
 
+import bookings as BKDB
 import data as D
 
 st.set_page_config(page_title="City Boy Ink", page_icon="static/logo.png", layout="wide")
@@ -24,11 +30,113 @@ def asset(name: str) -> str:
     return f"{S}/{name}"
 
 
+# ---------------------------------------------------------------- owner dashboard
+def render_owner_dashboard() -> None:
+    """Password-gated owner view at ?owner=1 — the shop side of bookings.py.
+
+    The owner sees the actual booking records from the same database the
+    customer form writes to, and updates their status there.
+    """
+    st.markdown(
+        """
+<style>
+.stApp { background: #0d1526; color: #f4f7ff; }
+.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label,
+.stApp [data-testid="stWidgetLabel"] p { color: #f4f7ff !important; }
+/* alert boxes and default buttons keep their light surfaces — dark text */
+.stApp [data-testid="stAlert"] p { color: #14161c !important; }
+.stApp [data-testid="stButton"] button, .stApp [data-testid="stButton"] button p,
+.stApp [data-testid="stFormSubmitButton"] button,
+.stApp [data-testid="stFormSubmitButton"] button p { color: #14161c !important; }
+</style>
+""",
+        unsafe_allow_html=True,
+    )
+    st.title("City Boy Ink — Owner bookings")
+    password, using_dev = BKDB.owner_password()
+    if using_dev:
+        st.warning(
+            "This dashboard is running on the documented local development "
+            "password (cityboy-owner-dev). Set OWNER_PASSWORD in the app "
+            "secrets before this is used in production."
+        )
+    if not st.session_state.get("owner_authed"):
+        with st.form("owner_login"):
+            pw = st.text_input("Owner password", type="password")
+            if st.form_submit_button("Open dashboard"):
+                if hmac.compare_digest(pw, password):
+                    st.session_state.owner_authed = True
+                    st.rerun()
+                else:
+                    st.error("That password is not right.")
+        return
+    if st.button("Log out"):
+        st.session_state.owner_authed = False
+        st.rerun()
+    records = BKDB.list_bookings()
+    st.write(f"**{len(records)} booking(s) on file.**")
+    if not records:
+        return
+    st.dataframe(
+        [
+            {
+                "Booking ID": r["booking_id"],
+                "Received (UTC)": r["created_at"],
+                "Request": r["request_type"],
+                "Service": r["service"],
+                "Name": r["name"],
+                "Phone": r["phone"],
+                "Preferred date": r["pref_date"],
+                "Status": r["status"],
+                "Notification": r["notify_status"],
+            }
+            for r in records
+        ],
+        use_container_width=True,
+    )
+    chosen = st.selectbox("Open booking", [r["booking_id"] for r in records])
+    rec = BKDB.get_booking(chosen)
+    if rec:
+        st.subheader(f"Booking {rec['booking_id']}")
+        for label, key in [
+            ("Received (UTC)", "created_at"),
+            ("Request", "request_type"),
+            ("Service", "service"),
+            ("Name", "name"),
+            ("Phone", "phone"),
+            ("Email", "email"),
+            ("Preferred date", "pref_date"),
+            ("Preferred time", "pref_time"),
+            ("Placement", "placement"),
+            ("Approx. size", "size"),
+            ("Idea / notes", "idea"),
+            ("Status", "status"),
+        ]:
+            st.markdown(f"**{label}:** {BKDB.esc(rec.get(key) or '—')}")
+        st.markdown(
+            f"**Notification:** {BKDB.esc(rec['notify_status'])} — "
+            f"{BKDB.esc(rec.get('notify_detail') or '')}"
+        )
+        new_status = st.selectbox(
+            "Update status", BKDB.STATUSES, index=BKDB.STATUSES.index(rec["status"])
+        )
+        if st.button("Save status"):
+            BKDB.update_status(chosen, new_status)
+            st.success(f"{chosen} is now {new_status}.")
+            st.rerun()
+
+
+if st.query_params.get("owner") == "1":
+    render_owner_dashboard()
+    st.stop()
+
 # ---------------------------------------------------------------- state
 if "theme" not in st.session_state:
     st.session_state.theme = "1"
 if "seed" not in st.session_state:
     st.session_state.seed = {"request_type": "Free consultation", "service": "Custom tattooing"}
+if "bk_type" not in st.session_state:
+    st.session_state.bk_type = st.session_state.seed["request_type"]
 if "confirmed" not in st.session_state:
     st.session_state.confirmed = None
 
@@ -448,10 +556,9 @@ cta_cols = st.columns(len(D.SERVICES))
 for col, s_ in zip(cta_cols, D.SERVICES):
     with col:
         if st.button(s_["cta"], key=f"cta-{s_['service']}", use_container_width=True):
-            st.session_state.seed = {
-                "request_type": "Piercing" if s_["service"] == "Piercing" else "Tattoo appointment",
-                "service": s_["service"],
-            }
+            cta_type = "Piercing" if s_["service"] == "Piercing" else "Tattoo appointment"
+            st.session_state.seed = {"request_type": cta_type, "service": s_["service"]}
+            st.session_state.bk_type = cta_type
             st.session_state.confirmed = None
             st.rerun()
 st.markdown("</div>", unsafe_allow_html=True)
@@ -516,6 +623,7 @@ st.markdown(
 
 # ---------------------------------------------------------------- booking
 BK = D.BOOKING
+TIME_OPTIONS = ["No preference", "12 PM – 2 PM", "2 PM – 4 PM", "4 PM – 6 PM", "6 PM – 8 PM"]
 st.markdown(
     f"""
 <section class="cbi-booking" id="booking"><div class="cbi-wrap">
@@ -528,20 +636,33 @@ st.markdown(
 
 confirmed = st.session_state.confirmed
 if confirmed:
-    first = confirmed["name"].split(" ")[0]
-    date_str = confirmed["date"].strftime("%B %-d, %Y") if hasattr(confirmed["date"], "strftime") else str(confirmed["date"])
+    # `confirmed` is the stored booking record from bookings.py. Every
+    # value in it is customer-provided, so every value is escaped before
+    # it goes into HTML (auditor F6).
+    esc = BKDB.esc
+    first = esc(confirmed["name"].split(" ")[0])
+    pref = datetime.date.fromisoformat(confirmed["pref_date"])
+    date_str = pref.strftime("%B %-d, %Y")
+    if confirmed.get("pref_time"):
+        date_str += f" · {esc(confirmed['pref_time'])}"
+    row_pairs = [
+        ("Request", esc(confirmed["request_type"])),
+        ("Service", esc(confirmed["service"])),
+    ]
+    if confirmed.get("placement"):
+        row_pairs.append(("Placement", esc(confirmed["placement"])))
+    if confirmed.get("size"):
+        row_pairs.append(("Approx. size", esc(confirmed["size"])))
+    row_pairs += [
+        ("Preferred date", date_str),
+        ("We will call", esc(confirmed["phone"])),
+        ("Booking reference", esc(confirmed["booking_id"])),
+        ("Status", BK["confirm_status"]),
+    ]
     rows = "".join(
-        f'<div class="row"><dt>{k}</dt><dd>{v}</dd></div>'
-        for k, v in [
-            ("Request", confirmed["request_type"]),
-            ("Service", confirmed["service"]),
-            ("Placement", confirmed["placement"]),
-            ("Approx. size", confirmed["size"]),
-            ("Preferred date", date_str),
-            ("We will call", confirmed["phone"]),
-        ]
+        f'<div class="row"><dt>{k}</dt><dd>{v}</dd></div>' for k, v in row_pairs
     )
-    note = BK["confirm_note"].format(phone=confirmed["phone"], date=date_str)
+    note = BK["confirm_note"].format(phone=esc(confirmed["phone"]), date=date_str)
     st.markdown(
         f"""
 <div class="cbi-wrap"><div class="cbi-formcard cbi-confirm">
@@ -566,6 +687,22 @@ if confirmed:
             st.rerun()
 else:
     seed = st.session_state.seed
+    # The request type sits above the form card so the service list and
+    # the fields can follow it (auditor F3/F4): widgets inside st.form
+    # only report their values on submit — too late to adapt the form.
+    _, mid, _ = st.columns([1, 3, 1])
+    with mid:
+        request_type = st.radio(
+            "Request type", BKDB.REQUEST_TYPES, horizontal=True, key="bk_type",
+        )
+    valid_services = BKDB.SERVICES_BY_TYPE[request_type]
+    seed_service = (
+        seed["service"] if seed["service"] in valid_services else valid_services[0]
+    )
+    is_tattoo = request_type == "Tattoo appointment"
+    is_piercing = request_type == "Piercing"
+    if "bk_token" not in st.session_state:
+        st.session_state.bk_token = uuid.uuid4().hex
     with st.form("booking", clear_on_submit=False):
         st.markdown(
             f"""
@@ -574,27 +711,61 @@ else:
 """,
             unsafe_allow_html=True,
         )
-        request_type = st.radio(
-            "Request type", BK["request_types"], horizontal=True,
-            index=BK["request_types"].index(seed["request_type"]),
-        )
         col_a, col_b = st.columns(2)
         with col_a:
             service = st.selectbox(
-                "Service", BK["services"], index=BK["services"].index(seed["service"])
+                "Service", valid_services,
+                index=valid_services.index(seed_service),
+                key=f"bk_service_{request_type}",
             )
         with col_b:
-            pref_date = st.date_input("Preferred date", value=datetime.date.today())
-        col_c, col_d = st.columns(2)
-        with col_c:
-            placement = st.text_input("Placement", placeholder="e.g. Left forearm", max_chars=120)
-        with col_d:
-            size = st.text_input("Approx. size", placeholder="e.g. About 4 inches", max_chars=80)
-        idea = st.text_area(
-            "Your idea",
-            placeholder="Describe the piece — subject, style, anything it should include.",
-            max_chars=1000,
-        )
+            # F5: the picker cannot select a past date, and
+            # bookings.validate_booking rejects one server-side as well.
+            pref_date = st.date_input(
+                "Preferred date",
+                value=datetime.date.today(),
+                min_value=datetime.date.today(),
+            )
+        col_t, col_m = st.columns(2)
+        with col_t:
+            pref_time = st.selectbox("Preferred time", TIME_OPTIONS)
+        with col_m:
+            email = st.text_input("Email (optional)", placeholder="you@example.com", max_chars=120)
+        if is_piercing:
+            placement = st.text_input(
+                "Piercing placement", placeholder="e.g. Left nostril, ear lobe", max_chars=120
+            )
+            size = ""
+        else:
+            col_c, col_d = st.columns(2)
+            with col_c:
+                placement = st.text_input(
+                    "Placement" if is_tattoo else "Placement (optional)",
+                    placeholder="e.g. Left forearm", max_chars=120,
+                )
+            with col_d:
+                size = st.text_input(
+                    "Approx. size" if is_tattoo else "Approx. size (optional)",
+                    placeholder="e.g. About 4 inches", max_chars=80,
+                )
+        if is_piercing:
+            idea = st.text_area(
+                "Notes (optional)",
+                placeholder="Jewelry, questions, anything the shop should know.",
+                max_chars=1000,
+            )
+        elif is_tattoo:
+            idea = st.text_area(
+                "Your idea",
+                placeholder="Describe the piece — subject, style, anything it should include.",
+                max_chars=1000,
+            )
+        else:
+            idea = st.text_area(
+                "What do you want to talk through?",
+                placeholder="The piece you are thinking about, questions, anything on your mind.",
+                max_chars=1000,
+            )
         col_e, col_f = st.columns(2)
         with col_e:
             name = st.text_input("Your name", placeholder="Full name", max_chars=120)
@@ -602,27 +773,32 @@ else:
             phone = st.text_input("Phone", placeholder="(585) 555-0100", max_chars=30)
         submitted = st.form_submit_button(BK["submit"], use_container_width=True)
         if submitted:
-            errors = []
-            if not placement.strip():
-                errors.append("Where on your body? Placement is required.")
-            if not idea.strip():
-                errors.append("Tell us your idea.")
-            if not size.strip():
-                errors.append("Approximate size is required.")
-            if not name.strip():
-                errors.append("Your name is required.")
-            if len(phone.strip()) < 7:
-                errors.append("A valid phone number is required.")
+            form_data = {
+                "request_type": request_type,
+                "service": service,
+                "placement": placement,
+                "size": size,
+                "idea": idea,
+                "name": name,
+                "phone": phone,
+                "email": email,
+                "pref_date": pref_date,
+                "pref_time": None if pref_time == "No preference" else pref_time,
+            }
+            errors = BKDB.validate_booking(form_data)
             if errors:
                 for e in errors:
                     st.error(e)
             else:
-                st.session_state.confirmed = {
-                    "request_type": request_type, "service": service,
-                    "placement": placement.strip(), "idea": idea.strip(),
-                    "size": size.strip(), "date": pref_date,
-                    "name": name.strip(), "phone": phone.strip(),
-                }
+                # The database write comes first — the confirmation below
+                # renders from the stored record, not from session state.
+                record, created = BKDB.create_booking(
+                    form_data, st.session_state.bk_token
+                )
+                if created:
+                    BKDB.notify_shop(record)
+                st.session_state.confirmed = BKDB.get_booking(record["booking_id"])
+                st.session_state.bk_token = uuid.uuid4().hex
                 st.rerun()
     st.markdown(
         f'<p style="text-align:center;font-size:12px;color:rgba(0,0,0,.55);margin-top:10px">{BK["note"]}</p>',
