@@ -171,7 +171,7 @@ section[data-testid="stSidebar"] {{ display: none; }}
 /* --- header --- */
 .cbi-header {{ position: fixed; inset: 0 0 auto 0; z-index: 1000; border-bottom: 1px solid rgba(255,255,255,.12);
   background: color-mix(in srgb, var(--ink) 86%, transparent); backdrop-filter: blur(10px); }}
-.cbi-header-in {{ max-width: 1152px; margin: 0 auto; padding: 10px 16px; display: grid;
+.cbi-header-in {{ max-width: 1152px; margin: 0 auto; padding: 16px; display: grid;
   grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }}
 .cbi-header-in > a.logo-link {{ justify-self: start; line-height: 0; }}
 .cbi-header img.logo {{ height: 72px; width: auto; }}
@@ -179,19 +179,17 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-nav a {{ color: var(--ink-text); text-decoration: none; font-size: 12px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase; padding: 8px 10px; }}
 .cbi-nav a:hover {{ text-decoration: underline; }}
-.cbi-header-in a.call {{ justify-self: end; border: none; color: var(--accent);
-  background: transparent; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .16em;
-  text-transform: uppercase; padding: 6px 10px; white-space: nowrap; }}
-.cbi-header-in a.call .call-num {{ font-size: 20px; color: var(--accent); }}
+.cbi-header-in a.contact {{ justify-self: end; background: var(--accent); color: var(--on-accent);
+  text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .16em;
+  text-transform: uppercase; padding: 12px 20px; white-space: nowrap; }}
 @media (max-width: 767px) {{ .cbi-nav a.navlink {{ display: none; }} }}
 
 @media (max-width: 767px) {{
-  .cbi-header-in {{ display: flex; flex-wrap: nowrap; align-items: center; padding: 10px 16px; }}
+  .cbi-header-in {{ display: flex; flex-wrap: nowrap; align-items: center; padding: 16px; }}
   .cbi-header-in > a.logo-link {{ flex: 0 0 auto; }}
   .cbi-nav {{ display: none; }}
-  .cbi-header-in a.call {{ margin-left: auto; margin-top: 0; font-size: 10px; padding: 6px 10px; }}
-  .cbi-header-in a.call .call-num {{ font-size: 17px; }}
-  .cbi-hero .cbi-hero-mark {{ top: 108px; }}
+  .cbi-header-in a.contact {{ margin-left: auto; margin-top: 0; font-size: 11px; padding: 10px 14px; }}
+  .cbi-hero .cbi-hero-mark {{ top: 168px; }}
 }}
 
 /* --- hero --- */
@@ -202,18 +200,12 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-hero .slides {{ display: none; position: absolute; inset: 0; }}
 @media (max-width: 767px) {{ .cbi-hero video {{ display: none; }} .cbi-hero .slides {{ display: block; }} }}
 .cbi-hero-shade {{ position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to top, var(--ink), transparent); }}
-.cbi-hero-mark {{ position: absolute; top: 108px; left: 16px; z-index: 3; }}
+.cbi-hero-mark {{ position: absolute; top: 168px; left: 16px; z-index: 3; }}
 @media (min-width: 640px) {{ .cbi-hero-mark {{ left: 24px; }} }}
 .cbi-badge {{ display: inline-block; transform: rotate(-3deg); border: 2px solid var(--accent); padding: 3px 9px;
   font-family: "Oswald", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase;
   color: var(--accent); background: rgba(0,0,0,.35); margin-bottom: 10px; }}
-.cbi-hero-mark img {{ height: 66px; width: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }}
-.cbi-hero-addr {{ margin: 12px 0 0; font-family: "Oswald", sans-serif; font-size: 14px; font-weight: 600;
-  letter-spacing: .18em; text-transform: uppercase; line-height: 1.6; color: var(--ink-text);
-  text-shadow: 0 1px 8px rgba(0,0,0,.65); }}
-.cbi-hero-addr a {{ color: inherit; text-decoration: none; }}
-.cbi-hero-addr a:hover {{ color: var(--accent); text-decoration: underline; }}
-@media (min-width: 640px) {{ .cbi-hero-mark img {{ height: 84px; }} }}
+
 
 /* --- marquee --- */
 .cbi-marquee {{ overflow: hidden; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }}
@@ -293,7 +285,7 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-strip:hover .cbi-track {{ animation-play-state: paused; }}
 .cbi-svc-track .cbi-svc {{ flex: 0 0 auto; width: min(78vw, 300px); margin-right: 18px; }}
 .cbi-svc {{ border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }}
-.cbi-svc img {{ width: 100%; height: 100px; object-fit: cover; display: block; }}
+.cbi-svc img {{ width: 100%; height: 380px; object-fit: cover; display: block; }}
 .cbi-svc-body {{ padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }}
 .cbi-svc .tag {{ font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin: 0; }}
 .cbi-svc h3 {{ font-family: "Oswald", sans-serif; font-size: 21px; font-weight: 600; text-transform: uppercase;
@@ -385,13 +377,23 @@ B = D.BUSINESS
 nav_links = "".join(
     f'<a class="navlink" href="{n["href"]}">{n["label"]}</a>' for n in D.NAV
 )
+# The scrolling banner rides in the navigation bar, attached directly
+# beneath the header row (Rod's ruling, Dec 26, 2026) — same words,
+# gradient, and 28s speed as the band that used to sit below the hero.
+marquee_seq = "".join(
+    f'<span class="mq-phone">{item}</span><i>✦</i>' if item == B["phone_display"]
+    else f"<span>{item}</span><i>✦</i>"
+    for item in D.MARQUEE_ITEMS
+)
 st.markdown(
     f"""
 <div class="cbi-header"><div class="cbi-header-in">
   <a class="logo-link" href="#top"><img class="logo" src="{asset(B['logo'])}" alt="City Boy Ink"></a>
   <nav class="cbi-nav">{nav_links}</nav>
-  <a class="call" href="{B['phone_href']}">Call <span class="call-num">{B['phone_display']}</span></a>
-</div></div>
+  <a class="contact" href="#visit">Contact Us</a>
+</div>
+<div class="cbi-marquee"><div class="cbi-marquee-track">{marquee_seq * 4}</div></div>
+</div>
 """,
     unsafe_allow_html=True,
 )
@@ -411,24 +413,11 @@ st.markdown(
          aria-label="{H['video_label']}"></video>
   <div class="slides">{slides}</div>
   <div class="cbi-hero-mark">
-    <span class="cbi-badge">{H['badge']}</span><br>
-    <img src="{asset(B['logo'])}" alt="City Boy Ink">
-    <p class="cbi-hero-addr"><a href="{B['directions_url']}" target="_blank" rel="noreferrer">{B['address_lines'][0]}<br>{B['address_lines'][1]}</a></p>
+    <span class="cbi-badge">{H['badge']}</span>
   </div>
   <div class="cbi-hero-shade"></div>
 </section>
 """,
-    unsafe_allow_html=True,
-)
-
-# marquee
-marquee_seq = "".join(
-    f'<span class="mq-phone">{item}</span><i>✦</i>' if item == B["phone_display"]
-    else f"<span>{item}</span><i>✦</i>"
-    for item in D.MARQUEE_ITEMS
-)
-st.markdown(
-    f'<div class="cbi-marquee"><div class="cbi-marquee-track">{marquee_seq * 4}</div></div>',
     unsafe_allow_html=True,
 )
 
@@ -445,6 +434,42 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
+
+# ---------------------------------------------------------------- services
+SV = D.SERVICES_SECTION
+why = "".join(f"<li>{w}</li>" for w in SV["why"])
+svc_cards = "".join(
+    f'<article class="cbi-svc"><img src="{asset(s_["image"])}" alt="{s_["alt"]}">'
+    f'<div class="cbi-svc-body"><p class="tag">{s_["tag"]}</p><h3>{s_["name"]}</h3>'
+    f'<p class="hook">{s_["hook"]}</p></div></article>'
+    for s_ in D.SERVICES
+)
+st.markdown(
+    f"""
+<section class="cbi-services" id="services"><div class="cbi-wrap">
+  <div class="cbi-head-row"><div>
+    <p class="cbi-eyebrow">{SV['eyebrow']}</p>
+    <h2 class="cbi-h2">{SV['heading'].replace(' you’ll', '<br>you’ll')}</h2>
+  </div><p class="cbi-intro">{SV['intro']}</p></div>
+  <ul class="cbi-why">{why}</ul>
+  <div class="cbi-svc-carousel"><div class="cbi-svc-track">{svc_cards}{svc_cards}</div></div>
+</div></section>
+""",
+    unsafe_allow_html=True,
+)
+
+# service CTAs — each pre-fills the booking form below (Streamlit buttons)
+st.markdown('<div class="cbi-wrap" style="padding-bottom:8px">', unsafe_allow_html=True)
+cta_cols = st.columns(len(D.SERVICES))
+for col, s_ in zip(cta_cols, D.SERVICES):
+    with col:
+        if st.button(s_["cta"], key=f"cta-{s_['service']}", use_container_width=True):
+            cta_type = "Piercing" if s_["service"] == "Piercing" else "Tattoo appointment"
+            st.session_state.seed = {"request_type": cta_type, "service": s_["service"]}
+            st.session_state.bk_type = cta_type
+            st.session_state.confirmed = None
+            st.rerun()
+st.markdown("</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- the work
 W = D.WORK_SECTION
@@ -508,42 +533,6 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-
-# ---------------------------------------------------------------- services
-SV = D.SERVICES_SECTION
-why = "".join(f"<li>{w}</li>" for w in SV["why"])
-svc_cards = "".join(
-    f'<article class="cbi-svc"><img src="{asset(s_["image"])}" alt="{s_["alt"]}">'
-    f'<div class="cbi-svc-body"><p class="tag">{s_["tag"]}</p><h3>{s_["name"]}</h3>'
-    f'<p class="hook">{s_["hook"]}</p></div></article>'
-    for s_ in D.SERVICES
-)
-st.markdown(
-    f"""
-<section class="cbi-services" id="services"><div class="cbi-wrap">
-  <div class="cbi-head-row"><div>
-    <p class="cbi-eyebrow">{SV['eyebrow']}</p>
-    <h2 class="cbi-h2">{SV['heading'].replace(' you’ll', '<br>you’ll')}</h2>
-  </div><p class="cbi-intro">{SV['intro']}</p></div>
-  <ul class="cbi-why">{why}</ul>
-  <div class="cbi-svc-carousel"><div class="cbi-svc-track">{svc_cards}{svc_cards}</div></div>
-</div></section>
-""",
-    unsafe_allow_html=True,
-)
-
-# service CTAs — each pre-fills the booking form below (Streamlit buttons)
-st.markdown('<div class="cbi-wrap" style="padding-bottom:8px">', unsafe_allow_html=True)
-cta_cols = st.columns(len(D.SERVICES))
-for col, s_ in zip(cta_cols, D.SERVICES):
-    with col:
-        if st.button(s_["cta"], key=f"cta-{s_['service']}", use_container_width=True):
-            cta_type = "Piercing" if s_["service"] == "Piercing" else "Tattoo appointment"
-            st.session_state.seed = {"request_type": cta_type, "service": s_["service"]}
-            st.session_state.bk_type = cta_type
-            st.session_state.confirmed = None
-            st.rerun()
-st.markdown("</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- testimonials
 T = D.TESTIMONIALS_SECTION

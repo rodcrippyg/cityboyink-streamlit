@@ -27,9 +27,9 @@ HOURS = [
 ]
 
 NAV = [
+    {"label": "Services", "href": "#services"},
     {"label": "The Work", "href": "#work"},
     {"label": "The Artist", "href": "#artist"},
-    {"label": "Services", "href": "#services"},
     {"label": "Visit", "href": "#visit"},
 ]
 
@@ -117,13 +117,6 @@ SERVICES_SECTION = {
 # Five services — NO PRICES anywhere (Rod's rule).
 SERVICES = [
     {
-        "name": "Custom Tattooing", "service": "Custom tattooing", "tag": "One of One",
-        "hook": "If you can picture it, Luke can draw it — for your body only.",
-        "detail": "Start with an idea, a photo, a story, or just a feeling. Luke draws original work around your placement and your story — a piece nobody else walks around wearing.",
-        "points": ["Original drawing — made for you, not pulled off a wall", "Built around your placement, size, and story", "Sketch it out together at a free consultation"],
-        "cta": "Design my custom piece", "image": "studio-artist.png", "alt": "Luke tattooing a client's arm at City Boy Ink",
-    },
-    {
         "name": "Traditional Tattooing", "service": "Traditional tattooing", "tag": "Bold & Timeless",
         "hook": "Bold lines and packed color that still read clear years from now.",
         "detail": "The classics endure for a reason — and Traditional is one of Luke's favorite styles. Bring a design you love, or start a brand-new one, and watch it come to life clean and solid.",
@@ -138,6 +131,13 @@ SERVICES = [
         "cta": "Talk through my options", "image": "service-cosmetic.jpg", "alt": "Cosmetic eyebrow tattoo detail",
     },
     {
+        "name": "Custom Tattooing", "service": "Custom tattooing", "tag": "One of One",
+        "hook": "If you can picture it, Luke can draw it — for your body only.",
+        "detail": "Start with an idea, a photo, a story, or just a feeling. Luke draws original work around your placement and your story — a piece nobody else walks around wearing.",
+        "points": ["Original drawing — made for you, not pulled off a wall", "Built around your placement, size, and story", "Sketch it out together at a free consultation"],
+        "cta": "Design my custom piece", "image": "studio-artist.png", "alt": "Luke tattooing a client's arm at City Boy Ink",
+    },
+    {
         "name": "Medical Tattooing", "service": "Medical tattooing", "tag": "Private & Restorative",
         "hook": "Careful, private work that helps you feel like yourself again.",
         "detail": "For things like scarring — handled with care and complete privacy, starting with a free, private consultation at your pace. No pressure, no audience.",
@@ -150,7 +150,8 @@ SERVICES = [
         "detail": "No rushed counter, no chaos — a clean, calm studio and a professional hand. Tell us the placement when you book, and ask about jewelry.",
         "points": ["Clean, calm studio setting", "Ask about placement and jewelry at booking", "Book your piercing in a couple of taps"],
         "cta": "Book my piercing", "image": "service-piercing.jpg", "alt": "Tattoo equipment and ink bottles at a City Boy Ink workstation",
-    },
+    }
+
 ]
 
 TESTIMONIALS_SECTION = {
