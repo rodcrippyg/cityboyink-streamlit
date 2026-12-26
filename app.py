@@ -63,14 +63,27 @@ section[data-testid="stSidebar"] {{ display: none; }}
 /* --- header --- */
 .cbi-header {{ position: fixed; inset: 0 0 auto 0; z-index: 1000; border-bottom: 1px solid rgba(255,255,255,.12);
   background: color-mix(in srgb, var(--ink) 86%, transparent); backdrop-filter: blur(10px); }}
-.cbi-header-in {{ max-width: 1152px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }}
-.cbi-header img.logo {{ height: 38px; width: auto; }}
+.cbi-header-in {{ max-width: 1152px; margin: 0 auto; padding: 10px 16px; padding-right: 252px; display: flex; align-items: center; gap: 14px; }}
+.cbi-header img.logo {{ height: 48px; width: auto; }}
 .cbi-nav {{ margin-left: auto; display: flex; gap: 4px; align-items: center; }}
 .cbi-nav a {{ color: var(--ink-text); text-decoration: none; font-size: 12px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase; padding: 8px 10px; }}
 .cbi-nav a:hover {{ text-decoration: underline; }}
 .cbi-nav a.call {{ border: 2px solid var(--accent); color: var(--accent); margin-left: 8px; }}
+.cbi-nav a.call .call-num {{ font-size: 2em; color: var(--accent); }}
 @media (max-width: 767px) {{ .cbi-nav a.navlink {{ display: none; }} }}
+
+/* --- theme control: lives in the header/nav row (fixed with the header) --- */
+.st-key-theme_picker {{ position: fixed; top: 10px; right: max(16px, calc((100vw - 1152px)/2 + 16px));
+  z-index: 1001; width: max-content !important; display: flex !important; align-items: center; gap: 8px; }}
+.st-key-theme_picker [data-testid="stWidgetLabel"] p {{ color: var(--ink-text); font-size: 11px; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase; }}
+@media (max-width: 767px) {{
+  .cbi-header-in {{ padding: 10px 16px; flex-wrap: wrap; }}
+  .cbi-nav {{ width: 100%; justify-content: flex-end; margin-top: 6px; }}
+  .cbi-hero .cbi-hero-mark {{ top: 164px; }}
+  .st-key-theme_picker [data-testid="stWidgetLabel"] {{ display: none; }}
+}}
 
 /* --- hero --- */
 .cbi-hero {{ position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--ink); }}
@@ -85,8 +98,11 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-badge {{ display: inline-block; transform: rotate(-3deg); border: 2px solid var(--accent); padding: 3px 9px;
   font-family: "Oswald", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase;
   color: var(--accent); background: rgba(0,0,0,.35); margin-bottom: 10px; }}
-.cbi-hero-mark img {{ height: 52px; width: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }}
-@media (min-width: 640px) {{ .cbi-hero-mark img {{ height: 66px; }} }}
+.cbi-hero-mark img {{ height: 66px; width: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }}
+.cbi-hero-addr {{ margin: 12px 0 0; font-family: "Oswald", sans-serif; font-size: 14px; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; line-height: 1.6; color: var(--ink-text);
+  text-shadow: 0 1px 8px rgba(0,0,0,.65); }}
+@media (min-width: 640px) {{ .cbi-hero-mark img {{ height: 84px; }} }}
 
 /* --- marquee --- */
 .cbi-marquee {{ overflow: hidden; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }}
@@ -94,6 +110,7 @@ section[data-testid="stSidebar"] {{ display: none; }}
   animation: cbi-marquee 28s linear infinite; font-family: "Oswald", sans-serif; font-size: 13px; font-weight: 600;
   letter-spacing: .3em; text-transform: uppercase; color: #fff; white-space: nowrap; }}
 .cbi-marquee-track span {{ padding: 0 16px; }}
+.cbi-marquee-track .mq-phone {{ font-size: 26px; background: var(--ink); color: var(--accent); padding: 4px 12px; }}
 .cbi-marquee-track i {{ font-style: normal; }}
 @keyframes cbi-marquee {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-50%); }} }}
 
@@ -152,16 +169,25 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-why {{ display: flex; flex-wrap: wrap; gap: 8px 26px; list-style: none; padding: 0; margin: 24px 0 0; }}
 .cbi-why li {{ font-size: 12px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }}
 .cbi-why li::before {{ content: "✦ "; color: var(--accent); }}
-.cbi-svc-grid {{ display: grid; gap: 18px; margin-top: 30px; }}
-@media (min-width: 640px) {{ .cbi-svc-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
-@media (min-width: 1024px) {{ .cbi-svc-grid {{ grid-template-columns: repeat(3, 1fr); }} }}
+.cbi-svc-carousel {{ overflow-x: auto; scrollbar-width: none; margin-top: 30px; }}
+.cbi-svc-carousel::-webkit-scrollbar {{ display: none; }}
+.cbi-svc-track {{ display: flex; width: max-content; animation: cbi-slide 60s linear infinite; }}
+.cbi-svc-carousel:hover .cbi-svc-track {{ animation-play-state: paused; }}
+/* every carousel in the app runs this one animation at this one speed —
+   60s linear infinite, translateX(0 -> -50%) — the pace established on the
+   approved Look 1 site (its .marquee-track / marquee-scroll rule) */
+@keyframes cbi-slide {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-50%); }} }}
+.cbi-track {{ display: flex; gap: 20px; width: max-content; padding-right: 20px;
+  animation: cbi-slide 60s linear infinite; }}
+.cbi-strip:hover .cbi-track {{ animation-play-state: paused; }}
+.cbi-svc-track .cbi-svc {{ flex: 0 0 auto; width: min(78vw, 300px); margin-right: 18px; }}
 .cbi-svc {{ border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }}
-.cbi-svc img {{ width: 100%; height: 170px; object-fit: cover; display: block; }}
-.cbi-svc-body {{ padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }}
+.cbi-svc img {{ width: 100%; height: 100px; object-fit: cover; display: block; }}
+.cbi-svc-body {{ padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }}
 .cbi-svc .tag {{ font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin: 0; }}
 .cbi-svc h3 {{ font-family: "Oswald", sans-serif; font-size: 21px; font-weight: 600; text-transform: uppercase;
   letter-spacing: .03em; margin: 0; }}
-.cbi-svc .hook {{ font-weight: 600; margin: 0; line-height: 1.5; }}
+.cbi-svc .hook {{ font-weight: 600; margin: 0; font-size: 14px; line-height: 1.45; }}
 .cbi-svc .detail {{ color: var(--dim); font-size: 14px; line-height: 1.65; margin: 0; }}
 .cbi-svc ul {{ margin: 4px 0 0; padding-left: 18px; color: var(--dim); font-size: 14px; line-height: 1.7; }}
 
@@ -237,7 +263,6 @@ div[data-testid="stForm"] {{ background: #fffdf8; border: 2px solid #14161c;
   padding: 26px; box-shadow: 10px 10px 0 var(--ink); max-width: 760px; margin: 0 auto; }}
 div[data-testid="stForm"] label, div[data-testid="stForm"] p,
 div[data-testid="stForm"] span {{ color: #14161c; }}
-.cbi-themebar {{ max-width: 1152px; margin: 0 auto; padding: 64px 16px 0; }}
 </style>
 """,
     unsafe_allow_html=True,
@@ -254,20 +279,20 @@ st.markdown(
 <div class="cbi-header"><div class="cbi-header-in">
   <a href="#top"><img class="logo" src="{asset(B['logo'])}" alt="City Boy Ink"></a>
   <nav class="cbi-nav">{nav_links}
-    <a class="call" href="{B['phone_href']}">Call {B['phone_display']}</a>
+    <a class="call" href="{B['phone_href']}">Call <span class="call-num">{B['phone_display']}</span></a>
   </nav>
 </div></div>
 """,
     unsafe_allow_html=True,
 )
 
-# theme switcher (Streamlit control — re-skins the page via the CSS vars above)
-st.markdown('<div id="top"></div><div class="cbi-themebar">', unsafe_allow_html=True)
+# theme switcher — rendered here, positioned by CSS into the header/nav row
+# (see .st-key-theme_picker in the styles above); there is no separate theme bar
+st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 theme_choice = st.segmented_control(
     "Theme", options=list(D.THEMES.keys()), default=st.session_state.theme,
     key="theme_picker", label_visibility="visible",
 )
-st.markdown("</div>", unsafe_allow_html=True)
 if theme_choice and theme_choice != st.session_state.theme:
     st.session_state.theme = theme_choice
     st.rerun()
@@ -287,6 +312,7 @@ st.markdown(
   <div class="cbi-hero-mark">
     <span class="cbi-badge">{H['badge']}</span><br>
     <img src="{asset(B['logo'])}" alt="City Boy Ink">
+    <p class="cbi-hero-addr">{B['address_lines'][0]}<br>{B['address_lines'][1]}</p>
   </div>
   <div class="cbi-hero-shade"></div>
 </section>
@@ -295,7 +321,11 @@ st.markdown(
 )
 
 # marquee
-marquee_seq = "".join(f"<span>{item}</span><i>✦</i>" for item in D.MARQUEE_ITEMS)
+marquee_seq = "".join(
+    f'<span class="mq-phone">{item}</span><i>✦</i>' if item == B["phone_display"]
+    else f"<span>{item}</span><i>✦</i>"
+    for item in D.MARQUEE_ITEMS
+)
 st.markdown(
     f'<div class="cbi-marquee"><div class="cbi-marquee-track">{marquee_seq * 4}</div></div>',
     unsafe_allow_html=True,
@@ -325,7 +355,7 @@ for item in D.WORK:
             f'autoplay muted loop playsinline aria-label="{item["alt"]}"></video>'
         )
     else:
-        media = f'<img src="{asset(item["src"])}" alt="{item["alt"]}" loading="lazy">'
+        media = f'<img src="{asset(item["src"])}" alt="{item["alt"]}">'
     cards.append(
         f'<figure class="cbi-card" style="margin:0"><div class="cbi-card-in">'
         f'<div class="cbi-card-media">{media}</div>'
@@ -339,7 +369,7 @@ st.markdown(
     <p class="cbi-eyebrow">{W['eyebrow']}</p><h2 class="cbi-h2">{W['heading']}</h2>
   </div><p class="cbi-intro">{W['intro']}</p></div>
 </div>
-<div class="cbi-strip">{''.join(cards)}</div>
+<div class="cbi-strip"><div class="cbi-track">{''.join(cards * 2)}</div></div>
 </section>
 """,
     unsafe_allow_html=True,
@@ -349,7 +379,7 @@ st.markdown(
 A = D.ARTIST
 studio_cards = "".join(
     f'<figure class="cbi-card" style="margin:0"><div class="cbi-card-in">'
-    f'<div class="cbi-card-media"><img src="{asset(s_["src"])}" alt="{s_["alt"]}" loading="lazy"></div>'
+    f'<div class="cbi-card-media"><img src="{asset(s_["src"])}" alt="{s_["alt"]}"></div>'
     f'<figcaption class="cbi-card-cap"><p class="t">{s_["caption"]}</p></figcaption></div></figure>'
     for s_ in D.STUDIO_STRIP
 )
@@ -371,7 +401,7 @@ st.markdown(
     </div>
   </div>
 </div>
-<div class="cbi-strip cbi-studio">{studio_cards}</div>
+<div class="cbi-strip cbi-studio"><div class="cbi-track">{studio_cards}{studio_cards}</div></div>
 <div class="cbi-wrap"><p class="cbi-strip-note">{A['strip_note']}</p></div>
 </section>
 """,
@@ -382,10 +412,9 @@ st.markdown(
 SV = D.SERVICES_SECTION
 why = "".join(f"<li>{w}</li>" for w in SV["why"])
 svc_cards = "".join(
-    f'<article class="cbi-svc"><img src="{asset(s_["image"])}" alt="{s_["alt"]}" loading="lazy">'
+    f'<article class="cbi-svc"><img src="{asset(s_["image"])}" alt="{s_["alt"]}">'
     f'<div class="cbi-svc-body"><p class="tag">{s_["tag"]}</p><h3>{s_["name"]}</h3>'
-    f'<p class="hook">{s_["hook"]}</p><p class="detail">{s_["detail"]}</p>'
-    f'<ul>{"".join(f"<li>{p}</li>" for p in s_["points"])}</ul></div></article>'
+    f'<p class="hook">{s_["hook"]}</p></div></article>'
     for s_ in D.SERVICES
 )
 st.markdown(
@@ -396,7 +425,7 @@ st.markdown(
     <h2 class="cbi-h2">{SV['heading'].replace(' you’ll', '<br>you’ll')}</h2>
   </div><p class="cbi-intro">{SV['intro']}</p></div>
   <ul class="cbi-why">{why}</ul>
-  <div class="cbi-svc-grid">{svc_cards}</div>
+  <div class="cbi-svc-carousel"><div class="cbi-svc-track">{svc_cards}{svc_cards}</div></div>
 </div></section>
 """,
     unsafe_allow_html=True,
@@ -420,7 +449,7 @@ st.markdown("</div>", unsafe_allow_html=True)
 T = D.TESTIMONIALS_SECTION
 tcards = "".join(
     f'<figure class="cbi-tcard" style="margin:0"><div class="cbi-tcard-in">'
-    f'<img src="{asset(t["image"])}" alt="{t["alt"]}" loading="lazy">'
+    f'<img src="{asset(t["image"])}" alt="{t["alt"]}">'
     f'<blockquote>{t["text"]}</blockquote>'
     f'<figcaption class="who">{t["name"]}</figcaption></div></figure>'
     for t in D.TESTIMONIALS
@@ -432,7 +461,7 @@ st.markdown(
     <p class="cbi-eyebrow">{T['eyebrow']}</p><h2 class="cbi-h2">{T['heading']}</h2>
   </div><p class="cbi-intro">{T['intro']}</p></div>
 </div>
-<div class="cbi-strip">{tcards}</div>
+<div class="cbi-strip"><div class="cbi-track">{tcards}{tcards}</div></div>
 </section>
 """,
     unsafe_allow_html=True,
