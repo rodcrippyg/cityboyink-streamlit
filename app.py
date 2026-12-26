@@ -179,18 +179,19 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-nav a {{ color: var(--ink-text); text-decoration: none; font-size: 12px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase; padding: 8px 10px; }}
 .cbi-nav a:hover {{ text-decoration: underline; }}
-.cbi-header-in a.call {{ justify-self: end; border: 2px solid var(--accent); color: var(--accent);
+.cbi-header-in a.call {{ justify-self: end; border: none; color: var(--accent);
   background: transparent; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .16em;
-  text-transform: uppercase; padding: 8px 10px; white-space: nowrap; }}
-.cbi-header-in a.call .call-num {{ font-size: 2em; color: var(--accent); }}
+  text-transform: uppercase; padding: 6px 10px; white-space: nowrap; }}
+.cbi-header-in a.call .call-num {{ font-size: 20px; color: var(--accent); }}
 @media (max-width: 767px) {{ .cbi-nav a.navlink {{ display: none; }} }}
 
 @media (max-width: 767px) {{
-  .cbi-header-in {{ display: flex; flex-wrap: wrap; padding: 10px 16px; }}
-  .cbi-header-in > a.logo-link {{ flex: 0 0 100%; }}
+  .cbi-header-in {{ display: flex; flex-wrap: nowrap; align-items: center; padding: 10px 16px; }}
+  .cbi-header-in > a.logo-link {{ flex: 0 0 auto; }}
   .cbi-nav {{ display: none; }}
-  .cbi-header-in a.call {{ margin-left: auto; margin-top: 6px; }}
-  .cbi-hero .cbi-hero-mark {{ top: 176px; }}
+  .cbi-header-in a.call {{ margin-left: auto; margin-top: 0; font-size: 10px; padding: 6px 10px; }}
+  .cbi-header-in a.call .call-num {{ font-size: 17px; }}
+  .cbi-hero .cbi-hero-mark {{ top: 108px; }}
 }}
 
 /* --- hero --- */
@@ -218,10 +219,10 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-marquee {{ overflow: hidden; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }}
 .cbi-marquee-track {{ display: flex; width: max-content; align-items: center; padding: 10px 0;
   animation: cbi-marquee 28s linear infinite; font-family: "Oswald", sans-serif; font-size: 13px; font-weight: 600;
-  letter-spacing: .3em; text-transform: uppercase; color: #fff; white-space: nowrap; }}
-.cbi-marquee-track span {{ padding: 0 16px; }}
+  letter-spacing: .3em; text-transform: uppercase; color: #fff; white-space: nowrap; line-height: 1; }}
+.cbi-marquee-track span {{ display: inline-flex; align-items: center; line-height: 1; padding: 0 16px; }}
 .cbi-marquee-track .mq-phone {{ font-size: 26px; background: var(--ink); color: var(--accent); padding: 4px 12px; }}
-.cbi-marquee-track i {{ font-style: normal; }}
+.cbi-marquee-track i {{ font-style: normal; display: inline-flex; align-items: center; line-height: 1; }}
 @keyframes cbi-marquee {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-50%); }} }}
 
 /* --- intro band --- */
