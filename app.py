@@ -213,7 +213,7 @@ section[data-testid="stSidebar"] {{ display: none; }}
   animation: cbi-marquee 28s linear infinite; font-family: "Oswald", sans-serif; font-size: 13px; font-weight: 600;
   letter-spacing: .3em; text-transform: uppercase; color: #fff; white-space: nowrap; line-height: 1; }}
 .cbi-marquee-track span {{ display: inline-flex; align-items: center; line-height: 1; padding: 0 16px; }}
-.cbi-marquee-track .mq-phone {{ font-size: 26px; background: var(--ink); color: var(--accent); padding: 4px 12px; }}
+.cbi-marquee-track .mq-phone {{ font-size: 26px; background: transparent; border: none; color: #fff; padding: 4px 12px; }}
 .cbi-marquee-track i {{ font-style: normal; display: inline-flex; align-items: center; line-height: 1; }}
 @keyframes cbi-marquee {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-50%); }} }}
 
