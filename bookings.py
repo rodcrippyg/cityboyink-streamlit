@@ -41,7 +41,6 @@ from pathlib import Path
 # ------------------------------------------------------------------ config
 
 SHOP_NOTIFY_DEFAULT = "cityboyink585@gmail.com"
-DEV_OWNER_PASSWORD = "cityboy-owner-dev"  # local proof only; see owner_password()
 
 REQUEST_TYPES = ["Free consultation", "Tattoo appointment", "Piercing"]
 
@@ -108,12 +107,11 @@ def _secret(name: str, default: str | None = None) -> str | None:
     return default
 
 
-def owner_password() -> tuple[str, bool]:
-    """(password, using_dev_default). Production sets OWNER_PASSWORD."""
-    pw = _secret("OWNER_PASSWORD")
-    if pw:
-        return pw, False
-    return DEV_OWNER_PASSWORD, True
+def owner_password() -> str | None:
+    """The owner dashboard password — from OWNER_PASSWORD (environment or
+    Streamlit secrets) only. No fallback of any kind (Rod, Dec 26, 2026):
+    when it is unset the dashboard stays locked and grants no access."""
+    return _secret("OWNER_PASSWORD")
 
 
 # ------------------------------------------------------------------ database

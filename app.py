@@ -53,13 +53,13 @@ def render_owner_dashboard() -> None:
         unsafe_allow_html=True,
     )
     st.title("City Boy Ink — Owner bookings")
-    password, using_dev = BKDB.owner_password()
-    if using_dev:
-        st.warning(
-            "This dashboard is running on the documented local development "
-            "password (cityboy-owner-dev). Set OWNER_PASSWORD in the app "
-            "secrets before this is used in production."
+    password = BKDB.owner_password()
+    if not password:
+        st.error(
+            "This dashboard is locked — no owner password is configured. "
+            "Set OWNER_PASSWORD in the app secrets to enable owner access."
         )
+        return
     if not st.session_state.get("owner_authed"):
         with st.form("owner_login"):
             pw = st.text_input("Owner password", type="password")
@@ -131,8 +131,6 @@ if st.query_params.get("owner") == "1":
     st.stop()
 
 # ---------------------------------------------------------------- state
-if "theme" not in st.session_state:
-    st.session_state.theme = "1"
 if "seed" not in st.session_state:
     st.session_state.seed = {"request_type": "Free consultation", "service": "Custom tattooing"}
 if "bk_type" not in st.session_state:
@@ -140,7 +138,9 @@ if "bk_type" not in st.session_state:
 if "confirmed" not in st.session_state:
     st.session_state.confirmed = None
 
-theme_vars = "".join(f"{k}:{v};" for k, v in D.THEMES[st.session_state.theme].items())
+# One permanent theme — Theme 1, the shop's own colors. The visitor theme
+# switcher was removed on Rod's ruling (Dec 26, 2026); there is no other theme.
+theme_vars = "".join(f"{k}:{v};" for k, v in D.THEMES["1"].items())
 
 # ---------------------------------------------------------------- styles
 st.markdown(
@@ -175,31 +175,22 @@ section[data-testid="stSidebar"] {{ display: none; }}
   grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }}
 .cbi-header-in > a.logo-link {{ justify-self: start; line-height: 0; }}
 .cbi-header img.logo {{ height: 72px; width: auto; }}
-.cbi-nav {{ justify-self: center; display: flex; gap: 4px; align-items: center; transform: translateX(109px); }}
+.cbi-nav {{ justify-self: center; display: flex; gap: 4px; align-items: center; }}
 .cbi-nav a {{ color: var(--ink-text); text-decoration: none; font-size: 12px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase; padding: 8px 10px; }}
 .cbi-nav a:hover {{ text-decoration: underline; }}
 .cbi-header-in a.call {{ justify-self: end; border: 2px solid var(--accent); color: var(--accent);
-  text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-  padding: 8px 10px; white-space: nowrap; }}
+  background: transparent; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .16em;
+  text-transform: uppercase; padding: 8px 10px; white-space: nowrap; }}
 .cbi-header-in a.call .call-num {{ font-size: 2em; color: var(--accent); }}
 @media (max-width: 767px) {{ .cbi-nav a.navlink {{ display: none; }} }}
 
-/* --- theme control: centered in the header band, grouped with the nav links
-   (fixed-positioned; its left edge + the nav's translateX center the pair —
-   constants set from the measured rendered widths of picker + nav) --- */
-.st-key-theme_picker {{ position: fixed; top: 16px; left: calc(50% - 283px);
-  z-index: 1001; width: max-content !important; display: flex !important; align-items: center; gap: 8px; }}
-.st-key-theme_picker [data-testid="stWidgetLabel"] p {{ color: var(--ink-text); font-size: 11px; font-weight: 700;
-  letter-spacing: .2em; text-transform: uppercase; }}
 @media (max-width: 767px) {{
   .cbi-header-in {{ display: flex; flex-wrap: wrap; padding: 10px 16px; }}
   .cbi-header-in > a.logo-link {{ flex: 0 0 100%; }}
   .cbi-nav {{ display: none; }}
   .cbi-header-in a.call {{ margin-left: auto; margin-top: 6px; }}
   .cbi-hero .cbi-hero-mark {{ top: 176px; }}
-  .st-key-theme_picker {{ left: auto; right: 16px; top: 28px; }}
-  .st-key-theme_picker [data-testid="stWidgetLabel"] {{ display: none; }}
 }}
 
 /* --- hero --- */
@@ -404,17 +395,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# theme switcher — rendered here, positioned by CSS into the middle of the
-# header band, grouped with the nav links (see .st-key-theme_picker above);
-# there is no separate theme bar
 st.markdown('<div id="top"></div>', unsafe_allow_html=True)
-theme_choice = st.segmented_control(
-    "Theme", options=list(D.THEMES.keys()), default=st.session_state.theme,
-    key="theme_picker", label_visibility="visible",
-)
-if theme_choice and theme_choice != st.session_state.theme:
-    st.session_state.theme = theme_choice
-    st.rerun()
 
 # ---------------------------------------------------------------- hero
 H = D.HERO

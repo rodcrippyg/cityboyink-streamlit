@@ -196,17 +196,16 @@ BOOKING = {
     "submit": "Send booking request",
     "note": "The shop calls you back to confirm. Prefer to talk? Call (585) 471-8939.",
     "confirm_eyebrow": "Request received",
+    "confirm_status": "Request received — awaiting shop confirmation",
     "confirm_heading": "You are on the list, {first_name}",
     "confirm_note": "The shop reviews your idea and calls {phone} to confirm a time around {date}. Need to change anything before then? Call (585) 471-8939 and reference your request.",
     "another": "Send another request",
     "done": "Done",
 }
 
-# The approved site's five visitor themes (Theme 1 = the business's own colors).
+# The site's one permanent theme — Theme 1, the business's own colors.
+# The visitor theme switcher was removed on Rod's ruling (Dec 26, 2026);
+# there is exactly one theme and no switching code path.
 THEMES = {
     "1": {"--bg": "#fbfbfd", "--surface": "#ffffff", "--text": "#14161c", "--dim": "#5d6470", "--border": "#dfe3ec", "--accent": "#ec008c", "--accent-2": "#0094ff", "--on-accent": "#ffffff", "--ink": "#0d1526", "--ink-2": "#16213a", "--ink-text": "#f4f7ff", "--ink-dim": "#9fb0cc"},
-    "2": {"--bg": "#f4f1ec", "--surface": "#fffdf8", "--text": "#171614", "--dim": "#6f6a5e", "--border": "#d8d2c4", "--accent": "#c8102e", "--accent-2": "#c8102e", "--on-accent": "#ffffff", "--ink": "#111110", "--ink-2": "#232220", "--ink-text": "#f4f1ec", "--ink-dim": "#a49d8f"},
-    "3": {"--bg": "#08131a", "--surface": "#0e1f29", "--text": "#e8f4f6", "--dim": "#8fb3bd", "--border": "#1e3a44", "--accent": "#19c2b8", "--accent-2": "#19c2b8", "--on-accent": "#03211e", "--ink": "#04090d", "--ink-2": "#0a161d", "--ink-text": "#e8f4f6", "--ink-dim": "#7d9aa5"},
-    "4": {"--bg": "#f6efe3", "--surface": "#fffaf0", "--text": "#221c12", "--dim": "#7a6c52", "--border": "#ddd0b8", "--accent": "#a8740a", "--accent-2": "#a8740a", "--on-accent": "#ffffff", "--ink": "#171208", "--ink-2": "#241b0d", "--ink-text": "#f6efe3", "--ink-dim": "#b3a582"},
-    "5": {"--bg": "#12081f", "--surface": "#1c0f31", "--text": "#f1eafd", "--dim": "#a68fd0", "--border": "#35205a", "--accent": "#9b51e0", "--accent-2": "#9b51e0", "--on-accent": "#ffffff", "--ink": "#0a0514", "--ink-2": "#150a26", "--ink-text": "#f1eafd", "--ink-dim": "#8f76b8"},
 }

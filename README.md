@@ -2,8 +2,9 @@
 
 The approved City Boy Ink website rebuild (Look 1, approved Dec 25, 2026),
 rebuilt natively as a Streamlit app so it can be hosted on Streamlit Cloud
-behind a shareable link. Same content, same style, same five visitor themes
-(Theme 1 = the shop's own colors) — no prices anywhere.
+behind a shareable link. Same content, same style, one permanent theme —
+Theme 1, the shop's own colors (the visitor theme switcher was removed
+Dec 26, 2026) — no prices anywhere.
 
 Content lives in `data.py` (verbatim from the approved showing copy);
 `app.py` is the renderer; media ships in `static/`.
@@ -34,7 +35,7 @@ The booking form is a live, request-and-confirm booking channel:
 | --- | --- |
 | `DATABASE_URL` | `postgres://…` for a managed PostgreSQL database (the production store). Unset → a local SQLite file (`bookings.db`), which is for local proof only — Streamlit Cloud's filesystem is not durable storage. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Outgoing mail for shop notifications. Optional `SMTP_FROM`, `NOTIFY_TO` (defaults to the shop email). |
-| `OWNER_PASSWORD` | Owner dashboard password. If unset, the dashboard accepts the documented local development password `cityboy-owner-dev` and shows a warning — set a real one in production. |
+| `OWNER_PASSWORD` | Owner dashboard password — the only way in. There is no fallback password: if this is unset, the dashboard stays locked and grants no access to anyone. |
 
 See `REQUIREMENT-SHEET-booking-backend.md` for the full specification and
 `BUILD-REPORT-booking-backend.md` for what was proven locally and what
