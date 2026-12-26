@@ -63,25 +63,34 @@ section[data-testid="stSidebar"] {{ display: none; }}
 /* --- header --- */
 .cbi-header {{ position: fixed; inset: 0 0 auto 0; z-index: 1000; border-bottom: 1px solid rgba(255,255,255,.12);
   background: color-mix(in srgb, var(--ink) 86%, transparent); backdrop-filter: blur(10px); }}
-.cbi-header-in {{ max-width: 1152px; margin: 0 auto; padding: 10px 16px; padding-right: 252px; display: flex; align-items: center; gap: 14px; }}
-.cbi-header img.logo {{ height: 48px; width: auto; }}
-.cbi-nav {{ margin-left: auto; display: flex; gap: 4px; align-items: center; }}
+.cbi-header-in {{ max-width: 1152px; margin: 0 auto; padding: 10px 16px; display: grid;
+  grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }}
+.cbi-header-in > a.logo-link {{ justify-self: start; line-height: 0; }}
+.cbi-header img.logo {{ height: 72px; width: auto; }}
+.cbi-nav {{ justify-self: center; display: flex; gap: 4px; align-items: center; transform: translateX(109px); }}
 .cbi-nav a {{ color: var(--ink-text); text-decoration: none; font-size: 12px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase; padding: 8px 10px; }}
 .cbi-nav a:hover {{ text-decoration: underline; }}
-.cbi-nav a.call {{ border: 2px solid var(--accent); color: var(--accent); margin-left: 8px; }}
-.cbi-nav a.call .call-num {{ font-size: 2em; color: var(--accent); }}
+.cbi-header-in a.call {{ justify-self: end; border: 2px solid var(--accent); color: var(--accent);
+  text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  padding: 8px 10px; white-space: nowrap; }}
+.cbi-header-in a.call .call-num {{ font-size: 2em; color: var(--accent); }}
 @media (max-width: 767px) {{ .cbi-nav a.navlink {{ display: none; }} }}
 
-/* --- theme control: lives in the header/nav row (fixed with the header) --- */
-.st-key-theme_picker {{ position: fixed; top: 10px; right: max(16px, calc((100vw - 1152px)/2 + 16px));
+/* --- theme control: centered in the header band, grouped with the nav links
+   (fixed-positioned; its left edge + the nav's translateX center the pair —
+   constants set from the measured rendered widths of picker + nav) --- */
+.st-key-theme_picker {{ position: fixed; top: 16px; left: calc(50% - 283px);
   z-index: 1001; width: max-content !important; display: flex !important; align-items: center; gap: 8px; }}
 .st-key-theme_picker [data-testid="stWidgetLabel"] p {{ color: var(--ink-text); font-size: 11px; font-weight: 700;
   letter-spacing: .2em; text-transform: uppercase; }}
 @media (max-width: 767px) {{
-  .cbi-header-in {{ padding: 10px 16px; flex-wrap: wrap; }}
-  .cbi-nav {{ width: 100%; justify-content: flex-end; margin-top: 6px; }}
-  .cbi-hero .cbi-hero-mark {{ top: 164px; }}
+  .cbi-header-in {{ display: flex; flex-wrap: wrap; padding: 10px 16px; }}
+  .cbi-header-in > a.logo-link {{ flex: 0 0 100%; }}
+  .cbi-nav {{ display: none; }}
+  .cbi-header-in a.call {{ margin-left: auto; margin-top: 6px; }}
+  .cbi-hero .cbi-hero-mark {{ top: 176px; }}
+  .st-key-theme_picker {{ left: auto; right: 16px; top: 28px; }}
   .st-key-theme_picker [data-testid="stWidgetLabel"] {{ display: none; }}
 }}
 
@@ -93,7 +102,7 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-hero .slides {{ display: none; position: absolute; inset: 0; }}
 @media (max-width: 767px) {{ .cbi-hero video {{ display: none; }} .cbi-hero .slides {{ display: block; }} }}
 .cbi-hero-shade {{ position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to top, var(--ink), transparent); }}
-.cbi-hero-mark {{ position: absolute; top: 84px; left: 16px; z-index: 3; }}
+.cbi-hero-mark {{ position: absolute; top: 108px; left: 16px; z-index: 3; }}
 @media (min-width: 640px) {{ .cbi-hero-mark {{ left: 24px; }} }}
 .cbi-badge {{ display: inline-block; transform: rotate(-3deg); border: 2px solid var(--accent); padding: 3px 9px;
   font-family: "Oswald", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase;
@@ -102,6 +111,8 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-hero-addr {{ margin: 12px 0 0; font-family: "Oswald", sans-serif; font-size: 14px; font-weight: 600;
   letter-spacing: .18em; text-transform: uppercase; line-height: 1.6; color: var(--ink-text);
   text-shadow: 0 1px 8px rgba(0,0,0,.65); }}
+.cbi-hero-addr a {{ color: inherit; text-decoration: none; }}
+.cbi-hero-addr a:hover {{ color: var(--accent); text-decoration: underline; }}
 @media (min-width: 640px) {{ .cbi-hero-mark img {{ height: 84px; }} }}
 
 /* --- marquee --- */
@@ -277,17 +288,17 @@ nav_links = "".join(
 st.markdown(
     f"""
 <div class="cbi-header"><div class="cbi-header-in">
-  <a href="#top"><img class="logo" src="{asset(B['logo'])}" alt="City Boy Ink"></a>
-  <nav class="cbi-nav">{nav_links}
-    <a class="call" href="{B['phone_href']}">Call <span class="call-num">{B['phone_display']}</span></a>
-  </nav>
+  <a class="logo-link" href="#top"><img class="logo" src="{asset(B['logo'])}" alt="City Boy Ink"></a>
+  <nav class="cbi-nav">{nav_links}</nav>
+  <a class="call" href="{B['phone_href']}">Call <span class="call-num">{B['phone_display']}</span></a>
 </div></div>
 """,
     unsafe_allow_html=True,
 )
 
-# theme switcher — rendered here, positioned by CSS into the header/nav row
-# (see .st-key-theme_picker in the styles above); there is no separate theme bar
+# theme switcher — rendered here, positioned by CSS into the middle of the
+# header band, grouped with the nav links (see .st-key-theme_picker above);
+# there is no separate theme bar
 st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 theme_choice = st.segmented_control(
     "Theme", options=list(D.THEMES.keys()), default=st.session_state.theme,
@@ -312,7 +323,7 @@ st.markdown(
   <div class="cbi-hero-mark">
     <span class="cbi-badge">{H['badge']}</span><br>
     <img src="{asset(B['logo'])}" alt="City Boy Ink">
-    <p class="cbi-hero-addr">{B['address_lines'][0]}<br>{B['address_lines'][1]}</p>
+    <p class="cbi-hero-addr"><a href="{B['directions_url']}" target="_blank" rel="noreferrer">{B['address_lines'][0]}<br>{B['address_lines'][1]}</a></p>
   </div>
   <div class="cbi-hero-shade"></div>
 </section>
