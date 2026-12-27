@@ -193,11 +193,18 @@ section[data-testid="stSidebar"] {{ display: none; }}
 }}
 
 /* --- hero --- */
-.cbi-hero {{ position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--ink); }}
-.cbi-hero video, .cbi-hero .slide {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }}
-.cbi-hero .slide {{ opacity: 0; animation: cbi-fade 25s infinite; }}
+/* Rod, Dec 26, 2026: the hero video opened too zoomed in — tops of heads
+   cut off. The media box now matches the video's own frame exactly:
+   hero.mp4 is 1280x720 (16:9), so the box is full width x width*9/16 and
+   object-fit: cover fills it with ZERO crop — the entire frame shows.
+   The box starts below the fixed header (159px = 104 header row + 54
+   banner + 1 border); the strip behind the header keeps the hero's ink
+   ground, and the badge (top 168px) still sits just under the banner. */
+.cbi-hero {{ position: relative; height: calc(159px + 56.25vw); overflow: hidden; background: var(--ink); }}
+.cbi-hero video {{ position: absolute; top: 159px; left: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }}
+.cbi-hero .slides {{ display: none; position: absolute; top: 159px; left: 0; width: 100%; aspect-ratio: 16 / 9; }}
+.cbi-hero .slide {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: cbi-fade 25s infinite; }}
 @keyframes cbi-fade {{ 0% {{opacity: 0}} 4% {{opacity: 1}} 20% {{opacity: 1}} 24% {{opacity: 0}} 100% {{opacity: 0}} }}
-.cbi-hero .slides {{ display: none; position: absolute; inset: 0; }}
 @media (max-width: 767px) {{ .cbi-hero video {{ display: none; }} .cbi-hero .slides {{ display: block; }} }}
 .cbi-hero-shade {{ position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to top, var(--ink), transparent); }}
 .cbi-hero-mark {{ position: absolute; top: 168px; left: 16px; z-index: 3; }}
