@@ -294,6 +294,31 @@ section[data-testid="stSidebar"] {{ display: none; }}
 .cbi-svc .detail {{ color: var(--dim); font-size: 14px; line-height: 1.65; margin: 0; }}
 .cbi-svc ul {{ margin: 4px 0 0; padding-left: 18px; color: var(--dim); font-size: 14px; line-height: 1.7; }}
 
+/* --- service CTA buttons (Streamlit widgets, keys cta-*) ---
+   Pinned to the header CONTACT US treatment — accent pink, bold white —
+   with !important: left to Streamlit defaults these rode the runtime
+   theme and rendered as black bars with near-invisible dark text on the
+   live site (Rod's screenshot, Dec 26, 2026). */
+div[class*="st-key-cta-"] [data-testid="stButton"] button {{
+  background: var(--accent) !important; color: var(--on-accent) !important;
+  border: none !important; border-radius: 0; box-shadow: none !important;
+  font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  padding: 14px 10px; width: 100%; height: auto; min-height: 74px;
+  white-space: normal;
+}}
+div[class*="st-key-cta-"] [data-testid="stButton"] button p {{
+  color: var(--on-accent) !important; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase; line-height: 1.35;
+  white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; text-align: center;
+}}
+div[class*="st-key-cta-"] [data-testid="stButton"] button:hover,
+div[class*="st-key-cta-"] [data-testid="stButton"] button:focus,
+div[class*="st-key-cta-"] [data-testid="stButton"] button:active {{
+  background: color-mix(in srgb, var(--accent) 85%, #000) !important;
+  color: var(--on-accent) !important; border: none !important;
+}}
+
 /* --- testimonials --- */
 .cbi-testi {{ padding: 64px 0 72px; }}
 .cbi-testi .cbi-head-row {{ border-bottom: 2px solid var(--border); }}
@@ -577,7 +602,6 @@ st.markdown(
       <p style="margin:6px 0 0"><a href="mailto:{B['email']}" style="color:var(--text);font-weight:600">{B['email']}</a></p>
       <div class="cbi-visit-btns">
         <a class="cbi-vbtn cbi-vbtn-solid" href="#booking">{V['book_cta']}</a>
-        <a class="cbi-vbtn cbi-vbtn-line" href="{B['phone_href']}">{V['call_cta']}</a>
         <a class="cbi-vbtn cbi-vbtn-faint" href="{B['directions_url']}" target="_blank" rel="noreferrer">{V['directions_cta']}</a>
       </div>
     </div>
